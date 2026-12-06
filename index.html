@@ -155,7 +155,7 @@
 </p>
 <!-- CTAs & Trust Pills -->
 <div class="reveal-item mt-space-xl flex flex-col sm:flex-row items-center justify-center gap-space-md w-full max-w-md sm:max-w-none is-revealed" style="transition-delay: 120ms;">
-<a class="shimmer-btn group w-full sm:w-auto inline-flex items-center justify-center gap-space-sm bg-secondary-container text-on-secondary px-8 py-4 rounded-full font-label-lg text-label-lg shadow-[0_12px_32px_-6px_rgba(236,106,6,0.55)] hover:bg-secondary hover:shadow-[0_18px_46px_-4px_rgba(236,106,6,0.7)] hover:-translate-y-1 active:scale-95 transition-all duration-300" href="#app-download-section">
+<a class="shimmer-btn group w-full sm:w-auto inline-flex items-center justify-center gap-space-sm bg-secondary-container text-on-secondary px-8 py-4 rounded-full font-label-lg text-label-lg shadow-[0_12px_32px_-6px_rgba(236,106,6,0.55)] hover:bg-secondary hover:shadow-[0_18px_46px_-4px_rgba(236,106,6,0.7)] hover:-translate-y-1 active:scale-95 transition-all duration-300" href="#register">
 <span class="material-symbols-outlined text-xl transition-transform duration-300 group-hover:translate-y-0.5">download</span>
 <span class="tracking-wide">Enroll Now</span>
 </a>
@@ -612,7 +612,7 @@
       reveals.forEach(el => el.classList.add('is-revealed'));
     }
   });
-</script></main><aside class="fixed bottom-0 inset-x-0 z-40 lg:hidden p-space-sm bg-surface-container-low/95 backdrop-blur-xl border-t border-surface-bright/30 transition-all duration-300"><div class="flex items-center justify-between gap-space-sm max-w-md mx-auto"><div class="flex flex-col"><span class="font-label-caps text-label-caps text-primary uppercase font-semibold">GITA OLYMPIAD APP</span><span class="font-body-sm text-body-sm text-on-surface-variant">Exam Practice &amp; Details</span></div><a class="shimmer-btn inline-flex items-center gap-space-xs bg-secondary-container text-on-secondary px-space-md py-space-xs rounded-full font-label-md text-label-md shadow-md active:scale-95" data-path="app-download" href="#app-download-section"><span>Download the App</span><span class="material-symbols-outlined text-[16px]">how_to_reg</span></a></div></aside>
+</script></main><aside class="fixed bottom-0 inset-x-0 z-40 lg:hidden p-space-sm bg-surface-container-low/95 backdrop-blur-xl border-t border-surface-bright/30 transition-all duration-300"><div class="flex items-center justify-between gap-space-sm max-w-md mx-auto"><div class="flex flex-col"><span class="font-label-caps text-label-caps text-primary uppercase font-semibold">GITA OLYMPIAD APP</span><span class="font-body-sm text-body-sm text-on-surface-variant">Exam Practice &amp; Details</span></div><a class="shimmer-btn inline-flex items-center gap-space-xs bg-secondary-container text-on-secondary px-space-md py-space-xs rounded-full font-label-md text-label-md shadow-md active:scale-95" data-path="app-download" href="#register"><span>Download the App</span><span class="material-symbols-outlined text-[16px]">how_to_reg</span></a></div></aside>
 <!-- Floating Call & WhatsApp Contact Popup (Bottom-Right Corner) -->
 <div class="fixed bottom-24 lg:bottom-8 right-5 lg:right-8 z-50 flex flex-col items-end gap-3" id="contact-widget">
   <!-- Expandable Contact Popup Card -->
@@ -702,7 +702,7 @@
       </label>
 
       <!-- spam trap: real people never see or fill this -->
-      <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <input type="text" name="hp_extra" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
 
       <p id="glError" class="gl-error" role="alert" hidden></p>
       <button type="submit" id="glBtn">Enroll now</button>
@@ -756,7 +756,7 @@
       var f = form.elements;
       var name = f.name.value.trim(), mobile = f.mobile.value.replace(/\D/g, ""), email = f.email.value.trim(), city = f.city.value.trim();
 
-      if (f.website.value) { window.location.href = THANK_YOU_URL; return; } // bot: pretend success
+      if (f.hp_extra.value) { f.hp_extra.value = ""; } // trap field filled by autofill: ignore it, keep going
       if (name.length < 2) return fail("Please enter your full name.", f.name);
       if (!/^[6-9]\d{9}$/.test(mobile)) return fail("Enter a valid 10-digit Indian mobile number.", f.mobile);
       if (email && !/^\S+@\S+\.\S+$/.test(email)) return fail("That email address looks incorrect.", f.email);
