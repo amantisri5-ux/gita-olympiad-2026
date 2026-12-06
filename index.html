@@ -680,5 +680,206 @@
     }
   })();
 </script>
+<!-- ===== GITA OLYMPIAD LEAD FORM: paste just above the footer in index.html ===== -->
+<section id="register" class="gl-wrap">
+  <div class="gl-card">
+    <h2>Register your interest</h2>
+    <p class="gl-sub">Share your details and we will send you the app link and exam reminders. It is 100% free.</p>
+
+    <form id="leadForm" novalidate>
+      <label>Full name
+        <input type="text" name="name" autocomplete="name" required>
+      </label>
+      <label>Mobile number (WhatsApp preferred)
+        <input type="tel" name="mobile" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10-digit number" required>
+      </label>
+      <label>Email (optional)
+        <input type="email" name="email" autocomplete="email">
+      </label>
+      <label>City
+        <input type="text" name="city" autocomplete="address-level2" required>
+      </label>
+
+      <!-- spam trap: real people never see or fill this -->
+      <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+
+      <p id="glError" class="gl-error" role="alert" hidden></p>
+      <button type="submit" id="glBtn">Register now</button>
+      <p class="gl-note">By registering you agree to be contacted about Gita Olympiad 2026.</p>
+    </form>
+  </div>
+</section>
+
+<style>
+  .gl-wrap{--gl-bg:#1a1410;--gl-card:#241c15;--gl-text:#f5ecd9;--gl-muted:#c9b99a;--gl-gold:#e0a82e;--gl-line:#4a3b2a;
+    padding:64px 20px;display:flex;justify-content:center;font-family:inherit}
+  .gl-card{width:100%;max-width:460px;background:var(--gl-card);color:var(--gl-text);border:1px solid var(--gl-line);
+    border-radius:14px;padding:32px 28px}
+  .gl-card h2{margin:0 0 8px;font-size:1.6rem;line-height:1.25}
+  .gl-sub{margin:0 0 24px;color:var(--gl-muted);line-height:1.5}
+  .gl-card label{display:block;margin-bottom:16px;font-size:.95rem;color:var(--gl-muted)}
+  .gl-card input{display:block;width:100%;margin-top:6px;padding:12px 14px;font:inherit;font-size:1rem;color:var(--gl-text);
+    background:var(--gl-bg);border:1px solid var(--gl-line);border-radius:8px;box-sizing:border-box}
+  .gl-card input:focus{outline:2px solid var(--gl-gold);outline-offset:1px;border-color:var(--gl-gold)}
+  .gl-card input.gl-bad{border-color:#e5604d}
+  .gl-card button{width:100%;padding:14px;font:inherit;font-size:1.05rem;font-weight:600;color:#1a1410;background:var(--gl-gold);
+    border:0;border-radius:8px;cursor:pointer}
+  .gl-card button:hover{filter:brightness(1.08)}
+  .gl-card button:focus-visible{outline:2px solid var(--gl-text);outline-offset:2px}
+  .gl-card button:disabled{opacity:.6;cursor:wait}
+  .gl-error{margin:0 0 12px;color:#ff8a78;font-size:.95rem}
+  .gl-note{margin:14px 0 0;font-size:.8rem;color:var(--gl-muted);text-align:center}
+</style>
+
+<script>
+  // STEP 1: paste your form endpoint here (Google Apps Script web app URL, Formspree, Web3Forms etc.)
+  var FORM_ENDPOINT = "PASTE_YOUR_ENDPOINT_URL_HERE";
+  // STEP 2: thank-you page file name (keep thankyou.html in the same folder as index.html)
+  var THANK_YOU_URL = "thankyou.html";
+
+  (function () {
+    var form = document.getElementById("leadForm");
+    var btn = document.getElementById("glBtn");
+    var err = document.getElementById("glError");
+
+    function fail(msg, field) {
+      err.textContent = msg; err.hidden = false;
+      if (field) { field.classList.add("gl-bad"); field.focus(); }
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      err.hidden = true;
+      Array.prototype.forEach.call(form.elements, function (el) { el.classList && el.classList.remove("gl-bad"); });
+
+      var f = form.elements;
+      var name = f.name.value.trim(), mobile = f.mobile.value.replace(/\D/g, ""), email = f.email.value.trim(), city = f.city.value.trim();
+
+      if (f.website.value) { window.location.href = THANK_YOU_URL; return; } // bot: pretend success
+      if (name.length < 2) return fail("Please enter your full name.", f.name);
+      if (!/^[6-9]\d{9}$/.test(mobile)) return fail("Enter a valid 10-digit Indian mobile number.", f.mobile);
+      if (email && !/^\S+@\S+\.\S+$/.test(email)) return fail("That email address looks incorrect.", f.email);
+      if (city.length < 2) return fail("Please enter your city.", f.city);
+
+      btn.disabled = true; btn.textContent = "Submitting...";
+
+      var data = new FormData();
+      data.append("name", name); data.append("mobile", mobile); data.append("email", email); data.append("city", city);
+      data.append("source", "gita-olympiad-2026"); data.append("submitted_at", new Date().toISOString());
+
+      var go = function () { window.location.href = THANK_YOU_URL; };
+
+      if (FORM_ENDPOINT.indexOf("PASTE_") === 0) { go(); return; } // endpoint not set yet: just test the redirect
+
+      fetch(FORM_ENDPOINT, { method: "POST", body: data, mode: "no-cors" })
+        .then(go)
+        .catch(function () {
+          btn.disabled = false; btn.textContent = "Register now";
+          fail("Could not submit. Check your internet and try again.");
+        });
+    });
+  })();
+</script>
 <footer class="w-full bg-surface-container-low border-t border-surface-bright/20 pt-space-xl pb-24 lg:pb-space-xl"><div class="max-w-7xl mx-auto px-margin-mobile md:px-margin"><div class="grid grid-cols-1 md:grid-cols-12 gap-gutter items-start pb-space-xl"><div class="md:col-span-5 flex flex-col gap-space-md"><div class="flex items-center gap-space-xs"><span class="font-headline-sm text-headline-sm font-bold text-on-surface">GIVE</span><span class="font-headline-sm text-headline-sm font-bold text-primary">GITA</span></div><p class="font-body-md text-body-md text-on-surface-variant max-w-sm">A global intellectual exploration of the universal principles of the Bhagavad Gita. Participate in the International Gita Olympiad 2026 to imbibe knowledge, wisdom, and eternal values.</p><div class="flex items-center gap-space-sm text-on-surface-variant"><a class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center hover:bg-surface-container-high hover:text-primary transition-all duration-300 hover:scale-110" href="#"><span class="material-symbols-outlined text-[18px]">public</span></a><a class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center hover:bg-surface-container-high hover:text-primary transition-all duration-300 hover:scale-110" href="#"><span class="material-symbols-outlined text-[18px]">forum</span></a><a class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center hover:bg-surface-container-high hover:text-primary transition-all duration-300 hover:scale-110" href="#"><span class="material-symbols-outlined text-[18px]">mail</span></a></div></div><div class="md:col-span-3 flex flex-col gap-space-sm"><span class="font-label-caps text-label-caps text-primary uppercase tracking-wider">Resources &amp; Details</span><nav class="flex flex-col gap-space-xs" data-active-classes="text-primary font-bold"><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" data-path="katha-darshan" href="#">Philosophy</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" data-path="curriculum-syllabus" href="#">Curriculum</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" data-path="awards-recognition" href="#">Awards &amp; Prizes</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" data-path="exam-guidelines" href="#">Exam Structure</a></nav></div><div class="md:col-span-4 flex flex-col gap-space-sm"><span class="font-label-caps text-label-caps text-primary uppercase tracking-wider">Legal &amp; Support</span><nav class="flex flex-col gap-space-xs" data-active-classes="text-primary font-bold"><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" data-path="privacy-policy" href="#">Privacy Policy</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" data-path="terms-of-service" href="#">Terms &amp; Conditions</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary transition-colors" data-path="contact-support" href="#">Contact Support</a></nav></div></div><div class="border-t border-surface-bright/20 pt-space-lg flex flex-col sm:flex-row items-center justify-between gap-space-md"><p class="font-body-sm text-body-sm text-on-surface-variant">© 2026 GIVE GITA Olympiad Foundation. All rights reserved.</p><div class="flex items-center gap-space-md"><span class="font-label-caps text-label-caps text-on-surface-variant">TIMELESS VEDIC WISDOM</span></div></div></div></footer>
+<!-- ===== GITA OLYMPIAD LEAD FORM: paste just above the footer in index.html ===== -->
+<section id="register" class="gl-wrap">
+  <div class="gl-card">
+    <h2>Register your interest</h2>
+    <p class="gl-sub">Share your details and we will send you the app link and exam reminders. It is 100% free.</p>
+
+    <form id="leadForm" novalidate>
+      <label>Full name
+        <input type="text" name="name" autocomplete="name" required>
+      </label>
+      <label>Mobile number (WhatsApp preferred)
+        <input type="tel" name="mobile" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10-digit number" required>
+      </label>
+      <label>Email (optional)
+        <input type="email" name="email" autocomplete="email">
+      </label>
+      <label>City
+        <input type="text" name="city" autocomplete="address-level2" required>
+      </label>
+
+      <!-- spam trap: real people never see or fill this -->
+      <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+
+      <p id="glError" class="gl-error" role="alert" hidden></p>
+      <button type="submit" id="glBtn">Register now</button>
+      <p class="gl-note">By registering you agree to be contacted about Gita Olympiad 2026.</p>
+    </form>
+  </div>
+</section>
+
+<style>
+  .gl-wrap{--gl-bg:#1a1410;--gl-card:#241c15;--gl-text:#f5ecd9;--gl-muted:#c9b99a;--gl-gold:#e0a82e;--gl-line:#4a3b2a;
+    padding:64px 20px;display:flex;justify-content:center;font-family:inherit}
+  .gl-card{width:100%;max-width:460px;background:var(--gl-card);color:var(--gl-text);border:1px solid var(--gl-line);
+    border-radius:14px;padding:32px 28px}
+  .gl-card h2{margin:0 0 8px;font-size:1.6rem;line-height:1.25}
+  .gl-sub{margin:0 0 24px;color:var(--gl-muted);line-height:1.5}
+  .gl-card label{display:block;margin-bottom:16px;font-size:.95rem;color:var(--gl-muted)}
+  .gl-card input{display:block;width:100%;margin-top:6px;padding:12px 14px;font:inherit;font-size:1rem;color:var(--gl-text);
+    background:var(--gl-bg);border:1px solid var(--gl-line);border-radius:8px;box-sizing:border-box}
+  .gl-card input:focus{outline:2px solid var(--gl-gold);outline-offset:1px;border-color:var(--gl-gold)}
+  .gl-card input.gl-bad{border-color:#e5604d}
+  .gl-card button{width:100%;padding:14px;font:inherit;font-size:1.05rem;font-weight:600;color:#1a1410;background:var(--gl-gold);
+    border:0;border-radius:8px;cursor:pointer}
+  .gl-card button:hover{filter:brightness(1.08)}
+  .gl-card button:focus-visible{outline:2px solid var(--gl-text);outline-offset:2px}
+  .gl-card button:disabled{opacity:.6;cursor:wait}
+  .gl-error{margin:0 0 12px;color:#ff8a78;font-size:.95rem}
+  .gl-note{margin:14px 0 0;font-size:.8rem;color:var(--gl-muted);text-align:center}
+</style>
+
+<script>
+  // STEP 1: paste your form endpoint here (Google Apps Script web app URL, Formspree, Web3Forms etc.)
+  var FORM_ENDPOINT = "PASTE_YOUR_ENDPOINT_URL_HERE";
+  // STEP 2: thank-you page file name (keep thankyou.html in the same folder as index.html)
+  var THANK_YOU_URL = "thankyou.html";
+
+  (function () {
+    var form = document.getElementById("leadForm");
+    var btn = document.getElementById("glBtn");
+    var err = document.getElementById("glError");
+
+    function fail(msg, field) {
+      err.textContent = msg; err.hidden = false;
+      if (field) { field.classList.add("gl-bad"); field.focus(); }
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      err.hidden = true;
+      Array.prototype.forEach.call(form.elements, function (el) { el.classList && el.classList.remove("gl-bad"); });
+
+      var f = form.elements;
+      var name = f.name.value.trim(), mobile = f.mobile.value.replace(/\D/g, ""), email = f.email.value.trim(), city = f.city.value.trim();
+
+      if (f.website.value) { window.location.href = THANK_YOU_URL; return; } // bot: pretend success
+      if (name.length < 2) return fail("Please enter your full name.", f.name);
+      if (!/^[6-9]\d{9}$/.test(mobile)) return fail("Enter a valid 10-digit Indian mobile number.", f.mobile);
+      if (email && !/^\S+@\S+\.\S+$/.test(email)) return fail("That email address looks incorrect.", f.email);
+      if (city.length < 2) return fail("Please enter your city.", f.city);
+
+      btn.disabled = true; btn.textContent = "Submitting...";
+
+      var data = new FormData();
+      data.append("name", name); data.append("mobile", mobile); data.append("email", email); data.append("city", city);
+      data.append("source", "gita-olympiad-2026"); data.append("submitted_at", new Date().toISOString());
+
+      var go = function () { window.location.href = THANK_YOU_URL; };
+
+      if (FORM_ENDPOINT.indexOf("PASTE_") === 0) { go(); return; } // endpoint not set yet: just test the redirect
+
+      fetch(FORM_ENDPOINT, { method: "POST", body: data, mode: "no-cors" })
+        .then(go)
+        .catch(function () {
+          btn.disabled = false; btn.textContent = "Register now";
+          fail("Could not submit. Check your internet and try again.");
+        });
+    });
+  })();
+</script>
 </body></html>
+
